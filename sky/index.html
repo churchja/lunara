@@ -1306,6 +1306,14 @@ body.site-open > .bar, body.site-open > main, body.site-open > .demo, body.site-
 .ro-tide > :not(.surf-mark) { position: relative; z-index: 1; }
 :root[data-theme="artemis"] .ro-tide > .surf-mark { --cut: #10141a; }
 @media (prefers-reduced-motion: reduce) { .ro-tide > .surf-mark { transition: none; } }
+/* Hidden spacewalk (2026-12-01): each tap on the surfer (fx.js) lights it a step brighter and bigger; the third
+   glows and starts the walk. data-tap clears itself, then the base .4s transition fades it back. */
+.ro-tide.surf > .surf-mark[data-tap] { transition: opacity .12s, transform .12s, filter .12s, color .12s; transform-origin: 50% 60%; }
+.ro-tide.surf > .surf-mark[data-tap="1"] { opacity: .6; transform: scale(1.06); }
+.ro-tide.surf > .surf-mark[data-tap="2"] { opacity: .85; transform: scale(1.12); filter: drop-shadow(0 0 4px currentColor); }
+.ro-tide.surf > .surf-mark[data-tap="3"] { opacity: 1; transform: scale(1.18); color: color-mix(in srgb, var(--accent) 50%, #fff);
+  filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px var(--accent)); }
+@media (prefers-reduced-motion: reduce) { .ro-tide.surf > .surf-mark[data-tap] { transform: none; transition: none; } }
 
 /* text at 200% on a phone (2026-11-10, finding #11). Kept last so it wins over the theme rules above, as measured.
    The layouts below gave text a fixed share of the width; these let it wrap or yield instead of scrolling sideways. */
@@ -1485,11 +1493,11 @@ body.site-open > .bar, body.site-open > main, body.site-open > .demo, body.site-
 <a class="skip" href="#p-moon">Skip to the Moon</a>
 <header class="bar">
   <div class="brand"><span class="emblem" aria-hidden="true" title="Try typing N-A-S-A">
-      <svg class="em em-mission" viewBox="0 0 48 48"><defs><clipPath id="emc"><circle cx="24" cy="24" r="17"/></clipPath></defs>
-        <circle cx="24" cy="24" r="22.5" fill="#0d1a2b" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="24" r="19.2" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="1.2 2.1"/>
-        <g clip-path="url(#emc)"><rect x="0" y="0" width="48" height="48" fill="#091220"/><circle cx="12" cy="13" r="0.9" fill="#fff"/><circle cx="35" cy="11" r="0.7" fill="#fff"/><circle cx="31" cy="20" r="0.6" fill="#fff"/><circle cx="16" cy="33" r="0.6" fill="#fff"/>
-        <circle cx="21" cy="26" r="9.5" fill="#e9e4d4"/><circle cx="25.5" cy="23" r="8.6" fill="#091220"/><ellipse cx="24" cy="44" rx="26" ry="9" fill="#3a6fb5"/>
-        <path d="M6 30c8-10 22-17 36-16" fill="none" stroke="#ff6b3d" stroke-width="1.6"/><circle cx="41.6" cy="14" r="1.6" fill="#ff6b3d"/></g></svg>
+      <svg class="em em-mission" viewBox="0 0 48 48"><!-- = the lamp's coin (cad/coin/coin_lunara.scad, same numbers): 4 colours as printed (black, orange ring, white, red orbit), no blue, Moon centred -->
+        <circle cx="24" cy="24" r="22.5" fill="#0a0b0e" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="24" r="19.2" fill="none" stroke="currentColor" stroke-width="1" pathLength="36" stroke-dasharray="0.373 0.627" stroke-dashoffset="-0.3135"/>
+        <circle cx="36.287" cy="32.604" r="0.8" fill="#e9e4d4"/><circle cx="11.443" cy="31.25" r="0.7" fill="#e9e4d4"/><circle cx="21.222" cy="39.757" r="0.6" fill="#e9e4d4"/>
+        <path d="M22.378 14.132A10 10 0 1 0 32.485 29.292A9.2 9.2 0 0 1 22.378 14.132Z" fill="#e9e4d4"/>
+        <path d="M9.994 27.753A14.5 14.5 0 0 1 35.878 15.683" fill="none" stroke="#e5392f" stroke-width="1.6" stroke-linecap="round"/><circle cx="35.878" cy="15.683" r="1.8" fill="#e5392f"/></svg>
       <svg class="em em-standards" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" fill="#fc3d21"/><circle cx="24" cy="24" r="13" fill="#fff"/><path d="M24 11a13 13 0 0 0 0 26a8 13 0 0 1 0-26z" fill="#111"/></svg>
       <svg class="em em-flightdoc" viewBox="0 0 64 40"><g transform="rotate(-5 32 20)" fill="none" stroke="currentColor"><rect x="3" y="5" width="58" height="30" stroke-width="2.2"/><rect x="6" y="8" width="52" height="24" stroke-width="0.9"/>
         <text x="32" y="19" text-anchor="middle" font-family="Courier Prime, monospace" font-weight="700" font-size="9" fill="currentColor" stroke="none">FDF</text><text x="32" y="28" text-anchor="middle" font-family="Courier Prime, monospace" font-size="5.6" fill="currentColor" stroke="none">LUNAR · REV B</text></g></svg>
@@ -1813,6 +1821,7 @@ body.site-open > .bar, body.site-open > main, body.site-open > .demo, body.site-
         <div class="stack">
           <div class="seg" id="modes" role="group" aria-label="Lamp mode">
             <button type="button" data-mode="auto" aria-pressed="false">Auto</button>
+            <button type="button" data-mode="autoblack" aria-pressed="false">Auto Black</button>
             <button type="button" data-mode="moonlight" aria-pressed="false">Moonlight</button>
             <button type="button" data-mode="manual" aria-pressed="false">Manual</button>
             <button type="button" data-mode="off" aria-pressed="false">Off</button>
@@ -1821,6 +1830,8 @@ body.site-open > .bar, body.site-open > main, body.site-open > .demo, body.site-
           <button class="btn" id="cycleRun" type="button">Moon cycle (1 min)</button>
           <label class="label" for="bright">Brightness <span class="num" id="brightVal">-</span></label>
           <input type="range" id="bright" min="1" max="255" step="1" value="120">
+          <label class="label" for="btnLight" id="btnLightLabel" hidden>Button light <span class="num" id="btnLightVal">-</span></label>
+          <input type="range" id="btnLight" min="0" max="100" step="1" value="100" hidden>
           <p class="msg" id="lampMsg" role="status"></p>
         </div>
       </section>
@@ -1840,9 +1851,26 @@ body.site-open > .bar, body.site-open > main, body.site-open > .demo, body.site-
           <label class="switch"><input type="checkbox" id="alarmOn"> Alarm on</label>
           <div class="field"><label class="label" for="alarmTime">Time</label><input type="time" id="alarmTime" value="06:30"></div>
           <div class="daypick" id="alarmDays" role="group" aria-label="Days"></div>
-          <p class="note">The ring plays one lunar cycle in 1 minute, holds a bright full Moon for 10 minutes or until you press the button, then returns to Auto.</p>
+          <p class="note">The light starts 30 minutes before this time as a dim ember and brightens slowly, like a sunrise, to full white light at the alarm time. It stays full for 10 minutes, pulses gently for 10 more, then returns to Auto. Press the button to stop it at any point.</p>
           <div class="row"><button class="btn primary" id="alarmSave" type="button">Save alarm</button><button class="btn" id="alarmTest" type="button">Test</button></div>
           <p class="msg" id="alarmMsg" role="status"></p>
+        </div>
+      </section>
+      <!-- Day / evening / night schedule (2026-11-30). Hidden until the lamp reports sched_on: older firmware has no /schedule. -->
+      <section class="group" aria-labelledby="h-sched" data-bar="4" id="schedCard" hidden>
+        <h2 id="h-sched" data-code="SCH">Schedule</h2>
+        <div class="stack">
+          <label class="switch"><input type="checkbox" id="schedOn"> Follow the sun</label>
+          <p class="note" id="schedNow" role="status">&nbsp;</p>
+          <div class="row">
+            <div class="field" style="flex:1"><label class="label" for="schedDay">Day</label><input type="number" id="schedDay" min="1" max="255" step="1" inputmode="numeric" value="180"></div>
+            <div class="field" style="flex:1"><label class="label" for="schedEve">Evening</label><input type="number" id="schedEve" min="1" max="255" step="1" inputmode="numeric" value="60"></div>
+            <div class="field" style="flex:1"><label class="label" for="schedNight">Night</label><input type="number" id="schedNight" min="1" max="255" step="1" inputmode="numeric" value="28"></div>
+          </div>
+          <div class="field"><label class="label" for="schedBed">Bedtime</label><input type="time" id="schedBed" value="22:00"></div>
+          <p class="note">Brightness (1 to 255) follows the sun at the saved location: Day from sunrise to sunset, Evening from sunset to bedtime, Night from bedtime to sunrise, with a warmer light at night. Each change fades over 30 minutes. It runs in Auto and Auto Black. Moving the Brightness slider holds your level until the next change.</p>
+          <div class="row"><button class="btn primary" id="schedSave" type="button">Save schedule</button></div>
+          <p class="msg" id="schedMsg" role="status"></p>
         </div>
       </section>
       <section class="group" aria-labelledby="h-stat" data-bar="3">
@@ -3097,6 +3125,7 @@ var Compass = (function () {
     var L = state.lamp;
     if (path === '/mode') L.mode = p.name;
     else if (path === '/brightness') L.brightness = +p.value;
+    else if (path === '/buttonlight') L.btn_light = +p.value;
     else if (path === '/preset') { L.preset = p.name; L.mode = 'manual'; L.animation = 'none'; }
     // As the lamp does: an animation switches to Manual, 'stop' leaves the mode alone (finding 16).
     else if (path === '/animation') { if (p.name === 'stop') L.animation = 'none'; else { L.animation = p.name; L.mode = 'manual'; } }
@@ -3104,8 +3133,23 @@ var Compass = (function () {
     else if (path === '/led') { L.preset = null; L.mode = 'manual'; L.animation = 'none'; }
     else if (path === '/location') { L.lat = +p.lat; L.lon = +p.lon; L.tz = p.tz; try { localStorage.setItem('lunara.demoLoc', JSON.stringify({ lat: L.lat, lon: L.lon, tz: L.tz })); } catch (e) { /* ok */ } }
     else if (path === '/alarm') { if (!p.test) { L.alarm_on = p.on === 1 || p.on === '1'; L.alarm_time = p.time; L.alarm_days = p.days; } }
+    else if (path === '/schedule') {
+      L.sched_on = p.on === 1 || p.on === '1'; L.sched_day = +p.day; L.sched_evening = +p.evening; L.sched_night = +p.night; L.sched_bedtime = p.bedtime;
+      demoSched(L);
+    }
     else if (path === '/config') { if (p.led0 != null) L.led0 = +p.led0; if (p.dir != null) L.dir = +p.dir; return { led0: L.led0, dir: L.dir, num_leds: 24 }; }
+    if (path === '/status') demoSched(L);
     return path === '/status' ? L : 'OK';
+  }
+  // The demo's schedule: the lamp's periods from this computer's clock, with the lamp's no-location times
+  // (07:00 / 19:00) and no 30-minute fades. Good enough to show the card; the lamp itself follows the sun.
+  function demoSched(L) {
+    if (!L.sched_on) { L.sched_period = 'off'; L.sched_level = null; L.sched_active = false; return; }
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), bed = /^\d\d:\d\d$/.test(L.sched_bedtime) ? +L.sched_bedtime.slice(0, 2) * 60 + +L.sched_bedtime.slice(3) : 1320;
+    var rise = 420, set = 1140, B = bed < rise ? bed + 1440 : Math.max(bed, set), t = m < rise ? m + 1440 : m;
+    L.sched_period = t < set ? 'day' : t < B ? 'evening' : 'night';
+    L.sched_level = { day: L.sched_day, evening: L.sched_evening, night: L.sched_night }[L.sched_period];
+    L.sched_active = !L.alarm_active && (L.mode === 'auto' || L.mode === 'autoblack');
   }
   function demoLamp() {
     var saved = null;
@@ -3115,7 +3159,9 @@ var Compass = (function () {
     var loc = saved || { lat: null, lon: null, tz: DEMO_LOC.tz };
     return { mode: 'auto', brightness: 120, preset: 'warm', animation: 'none', num_leds: 24, wifi: 'demo', ip: '-', ssid: '-',
       fw: '1.0.0 (demo)', uptime_s: 0, est_mA: 40, limit_mA: 500, rtc_ok: false, ntp_synced: false,
-      lat: loc.lat, lon: loc.lon, tz: loc.tz, alarm_on: false, alarm_time: '06:30', alarm_days: '0111110', alarm_active: false, led0: 270, dir: 1, ota: 'off', slot: 'app0', img: 'ok' };
+      lat: loc.lat, lon: loc.lon, tz: loc.tz, alarm_on: false, alarm_time: '06:30', alarm_days: '0111110', alarm_active: false, led0: 270, dir: 1, ota: 'off', slot: 'app0', img: 'ok', btn_light: 100,
+      sched_on: false, sched_day: 180, sched_evening: 60, sched_night: 28, sched_bedtime: '22:00', sched_period: 'off', sched_level: null,
+      sched_active: false, sched_override: false, sunrise: null, sunset: null };
   }
 
   // ---------------------------------------------------------------- time helpers
@@ -5185,7 +5231,9 @@ var Compass = (function () {
       else if (k === 'moon') { var mo = Astro.moonState(ms, loc.lat, loc.lon); on = mo.alt > 0 && (sun <= -6 || mo.illum >= 0.25); }   // a thin Moon in daylight is not something you can see
       else if (k === 'shower') {
         if (lst == null) lst = Astro.norm(Astro.moonState(ms, loc.lat, loc.lon).lst - Astro.precLon((Astro.jdeFromMs(ms) - 2451545) / 36525));
-        on = sun <= -12 && Astro.altAz(+el.getAttribute('data-ra'), +el.getAttribute('data-dec'), lst, loc.lat).alt > 10; tag = 'radiant up ' + nw;
+        // and only while the shower is still producing (2026-11-29: Leonids said "radiant up now" 12 days after the peak)
+        var sh = window.FX ? FX.showers(ms).filter(function (x) { return x.name === el.getAttribute('data-name'); })[0] : null;
+        on = sun <= -12 && (!sh || sh.rate >= 1) && Astro.altAz(+el.getAttribute('data-ra'), +el.getAttribute('data-dec'), lst, loc.lat).alt > 10; tag = 'radiant up ' + nw;
       }
       if (el.tagName === 'DT') { el.classList.toggle('live', on); return; }   // the tag goes on the value side
       el.classList.toggle('live', on);
@@ -5369,7 +5417,7 @@ var Compass = (function () {
       return false;
     });
   }
-  var MODE_NOTES = { auto: 'Follows the real Moon phase.', moonlight: 'Soft white glow, no phase.', manual: 'Holds the colour you pick below.', off: 'Ring dark; the page still works.' };
+  var MODE_NOTES = { auto: 'Follows the real Moon phase.', autoblack: 'Follows the real Moon phase; the dark side stays off.', moonlight: 'Soft white glow, no phase.', manual: 'Holds the colour you pick below.', off: 'Ring dark; the page still works.' };
   document.querySelectorAll('#modes button').forEach(function (b) {
     b.onclick = function () { act('/mode', { name: b.dataset.mode }, 'Mode set to ' + b.textContent + '.'); };
   });
@@ -5394,6 +5442,27 @@ var Compass = (function () {
   function brightLift() { if (brightWait) brightSend($('bright')); brightWait = false; }
   $('bright').addEventListener('pointerup', brightLift);
   $('bright').addEventListener('change', brightLift);   // a key press after a touch that never reported its end
+  // Button light level (2026-11-29): 0..100 %, 0 = off; only lit while the lamp's LEDs are. Same send rules as
+  // Brightness (finding 47). Hidden until the lamp reports btn_light: older firmware has no /buttonlight.
+  function btnLightText(v) { return +v === 0 ? 'Off' : v + ' %'; }
+  var btnLightTimer = null, btnLightWait = false, btnLightG = guardSlider($('btnLight'));
+  function btnLightSend(el) {
+    clearTimeout(btnLightTimer);
+    var v = el.value; btnLightTimer = setTimeout(function () {
+      act('/buttonlight', { value: v }, 'Button light ' + btnLightText(v) + '.').then(function (ok) {
+        if (ok || el.value !== v || !state.lamp || state.lamp.btn_light == null) return;
+        el.value = state.lamp.btn_light; setText('btnLightVal', btnLightText(state.lamp.btn_light));
+      });
+    }, 250);
+  }
+  $('btnLight').addEventListener('input', function () {
+    setText('btnLightVal', btnLightText(this.value));
+    if (btnLightG.held) { btnLightWait = this.value !== btnLightG.from; return; }
+    btnLightSend(this);
+  });
+  function btnLightLift() { if (btnLightWait) btnLightSend($('btnLight')); btnLightWait = false; }
+  $('btnLight').addEventListener('pointerup', btnLightLift);
+  $('btnLight').addEventListener('change', btnLightLift);
   // The colours the lamp sets for each preset: a copy of PRESETS[] in firmware/lunara/lunara.ino. The lamp does not
   // report them, so tools/build_page.py compares the two lists and stops the build if they differ (finding 22).
   var PRESET_HEX = { white: '#ffffff', warm: '#ffb45a', red: '#ff321e', blue: '#aad2ff', gold: '#ffd03c', lavender: '#c8a0ff', ice: '#a0e8ff', rose: '#ffb0a8', emerald: '#40e090', amber: '#ff9000', violet: '#9060ff', cyan: '#40d8d8' };
@@ -5484,12 +5553,13 @@ var Compass = (function () {
   // over an edit as soon as the focus left the Lamp tab (and some browsers never focus a tapped checkbox).
   // Now an edit marks its form, the status check leaves a marked form alone, and a successful Save clears the mark.
   // Values the page sets itself fire no input or change event, so only the person's own edits count.
-  var dirty = { alarm: false, loc: false };
+  var dirty = { alarm: false, loc: false, sched: false };
   function marks(key, ids) {
     ids.forEach(function (id) { ['input', 'change'].forEach(function (ev) { $(id).addEventListener(ev, function () { dirty[key] = true; }); }); });
   }
   marks('alarm', ['alarmOn', 'alarmTime', 'alarmDays']);   // alarmDays: the day boxes' events bubble to it
   marks('loc', ['lat', 'lon', 'tz']);
+  marks('sched', ['schedOn', 'schedDay', 'schedEve', 'schedNight', 'schedBed']);
 
   // alarm
   ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(function (d, i) {
@@ -5505,7 +5575,29 @@ var Compass = (function () {
     if ($('alarmOn').checked && daysBits() === '0000000') { msg('alarmMsg', 'Pick at least one day, or turn the alarm off.', 'err'); return; }
     act('/alarm', { on: $('alarmOn').checked ? 1 : 0, time: t, days: daysBits() }, $('alarmOn').checked ? 'Alarm set for ' + t + '.' : 'Alarm off.', 'alarmMsg', function () { dirty.alarm = false; });
   };
-  $('alarmTest').onclick = function () { act('/alarm', { test: 1 }, 'Playing the alarm now: a 1-minute Moon cycle, then a full Moon for up to 10 min (press the lamp button to stop).', 'alarmMsg'); };
+  // schedule (2026-11-30): POST /schedule needs all five values; the lamp saves them at once.
+  function schedLevelOk(v) { return /^\d{1,3}$/.test(v) && +v >= 1 && +v <= 255; }
+  $('schedSave').onclick = function () {
+    var d = $('schedDay').value.trim(), e = $('schedEve').value.trim(), n = $('schedNight').value.trim(), b = $('schedBed').value;
+    if (![d, e, n].every(schedLevelOk)) { msg('schedMsg', 'Enter each brightness as a whole number from 1 to 255.', 'err'); return; }
+    if (!/^\d\d:\d\d$/.test(b)) { msg('schedMsg', 'Enter a bedtime such as 22:00.', 'err'); return; }
+    var on = $('schedOn').checked;
+    act('/schedule', { on: on ? 1 : 0, day: +d, evening: +e, night: +n, bedtime: b }, on ? 'Schedule on: day ' + d + ', evening ' + e + ', night ' + n + ', bedtime ' + b + '.' : 'Schedule off.', 'schedMsg', function () { dirty.sched = false; });
+  };
+  // One line on what the schedule is doing now, from /status.
+  var SCHED_NAMES = { day: 'Day', evening: 'Evening', night: 'Night' };
+  function schedNowText(s) {
+    if (!s || typeof s.sched_on !== 'boolean') return '';
+    if (!s.sched_on) return 'Off. Brightness stays where you set it.';
+    if (!SCHED_NAMES[s.sched_period]) return 'On. Waiting for the lamp to know the time.';
+    var t = 'Now: ' + SCHED_NAMES[s.sched_period] + ', brightness ' + s.sched_level;
+    if (s.sched_override) t += '. Held at ' + s.brightness + ' by the slider until the next change';
+    else if (s.alarm_active) t += '. Paused while the alarm plays';
+    else if (s.mode !== 'auto' && s.mode !== 'autoblack') t += '. Paused: it runs in Auto and Auto Black only';
+    t += s.sunrise && s.sunset ? '. Sunrise ' + s.sunrise + ', sunset ' + s.sunset + '.' : '. No location saved, so it uses 07:00 and 19:00.';
+    return t;
+  }
+  $('alarmTest').onclick = function () { act('/alarm', { test: 1 }, 'Playing the alarm now: the 30-minute sunrise sped up to 1 minute, then full light for 10 min and a gentle pulse for 10 min (press the lamp button to stop).', 'alarmMsg'); };
   // One New -> Full -> New run on the ring, then the lamp returns to the mode it was in.
   $('cycleRun').onclick = function () { act('/alarm', { test: 1, hold: 0 }, 'Playing one Moon cycle (1 min), then back to the current mode.', 'lampMsg'); };
 
@@ -5532,6 +5624,9 @@ var Compass = (function () {
     document.querySelectorAll('#modes button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === s.mode ? 'true' : 'false'); });
     setText('modeNote', MODE_NOTES[s.mode] || '');
     if (document.activeElement !== $('bright')) { $('bright').value = s.brightness; setText('brightVal', String(s.brightness)); }
+    var hasBtnLight = typeof s.btn_light === 'number';
+    $('btnLight').hidden = !hasBtnLight; $('btnLightLabel').hidden = !hasBtnLight;
+    if (hasBtnLight && document.activeElement !== $('btnLight')) { $('btnLight').value = s.btn_light; setText('btnLightVal', btnLightText(s.btn_light)); }
     var preset = shownPreset(s, lastPreset);
     document.querySelectorAll('#presets .swatch').forEach(function (b) { b.setAttribute('aria-pressed', s.mode === 'manual' && b.dataset.preset === preset ? 'true' : 'false'); });
     // The lamp remembers its animation outside Manual and resumes it there, but only plays it in Manual (finding 15).
@@ -5550,6 +5645,15 @@ var Compass = (function () {
     if (s.alarm_time != null && !dirty.alarm && !$('p-lamp').contains(document.activeElement)) {
       $('alarmOn').checked = !!s.alarm_on; $('alarmTime').value = s.alarm_time || '06:30';
       document.querySelectorAll('#alarmDays input').forEach(function (c, i) { c.checked = (s.alarm_days || '0000000')[i] === '1'; });
+    }
+    var hasSched = typeof s.sched_on === 'boolean';
+    $('schedCard').hidden = !hasSched;
+    if (hasSched) {
+      setText('schedNow', schedNowText(s));
+      if (!dirty.sched && !$('schedCard').contains(document.activeElement)) {
+        $('schedOn').checked = s.sched_on; $('schedDay').value = s.sched_day; $('schedEve').value = s.sched_evening;
+        $('schedNight').value = s.sched_night; $('schedBed').value = s.sched_bedtime || '22:00';
+      }
     }
     renderStatus();
   }
@@ -5598,7 +5702,8 @@ var Compass = (function () {
   // ---------------------------------------------------------------- shared with fx.js (sound, menus, overlays)
   window.LUNARA = { state: state, nowMs: nowMs, viewMs: viewMs, tOf: tOf, dOf: dOf, dtOf: dtOf, scrubTo: scrubTo, requestDraw: requestDraw, onDraw: onDraw,
     COMPASS: COMPASS, DEMO_LOC: DEMO_LOC, esc: esc, localMidnight: localMidnight, latStr: latStr, locStr: locStr, signedStr: signedStr, moonUp: moonUp, riseText: riseText,
-    nextMoonrise: nextMoonrise, css: css, starSprite: starSprite, fmtNum: fmtNum, tunes: TUNES, events: computeEvents, aimPick: aimPick };
+    nextMoonrise: nextMoonrise, css: css, starSprite: starSprite, fmtNum: fmtNum, tunes: TUNES, events: computeEvents, aimPick: aimPick,
+    api: api };   // api: fx.js's hidden spacewalk (POST /spacewalk, 2026-12-01)
 
   // ---------------------------------------------------------------- start
   var savedTheme = null;
@@ -6004,7 +6109,7 @@ var Compass = (function () {
     items.push(['MOON', up ? 'go' : 'nogo', moonTxt]);
     items.push(['LIGHT', m.illum >= 0.1 ? 'go' : 'hold', Math.round(m.illum * 100) + '% lit']);
     items.push(['SKY', sunAlt < -12 ? 'go' : sunAlt < -0.83 ? 'hold' : 'nogo', sky]);
-    if (shower) items.push(['METEORS', shower.radUp && sunAlt < -12 ? 'go' : 'hold', shower.name + (shower.peakIn === 0 ? ' peak tonight' : shower.peakIn > 0 ? ' peak in ' + shower.peakIn + ' d' : ' active')]);
+    if (shower) items.push(['METEORS', shower.radUp && sunAlt < -12 && shower.rate >= SHOWER_MIN_RATE ? 'go' : 'hold', shower.name + (shower.peakIn === 0 ? ' peak tonight' : shower.rate < SHOWER_MIN_RATE ? (shower.peakIn > 0 ? ' starting' : ' winding down') : shower.peakIn > 0 ? ' peak in ' + shower.peakIn + ' d' : ' active')]);
     var lost = !st.demo && st.link && st.link.lost;   // finding 13: two requests in a row with no answer
     items.push(['COMM', st.demo ? 'sim' : lost ? 'nogo' : 'go', st.demo ? 'Demo, no lamp' : lost ? 'No answer from lamp' : 'Lamp online']);
     items.push(['TIME', st.demo ? 'sim' : s.ntp_synced ? 'go' : s.rtc_ok ? 'hold' : 'nogo', st.demo ? 'Browser clock' : s.ntp_synced ? 'NTP synced' : s.rtc_ok ? 'Lamp RTC' : 'Not synced']);
@@ -6046,15 +6151,21 @@ var Compass = (function () {
   });
 
   // ================================================================ meteor showers (IMO 2026 working list, peak radiants J2000)
-  // [name, start M,D, end M,D, peak M,D, ZHR, radiant RA, Dec, parent]
+  // [name, start M,D, end M,D, peak M,D, ZHR, radiant RA, Dec, parent, fall-off days]
+  // Fall-off (added 2026-11-29): the rate drops by e (to ~37 %) for each this many days from the peak. Until then
+  // every shower used 2.5 d (1.2 d above ZHR 60), which cut off the slow, flat Taurids weeks too early. The values
+  // are rough shapes of each shower's activity, not fitted to IMO profiles: check them against IMO before trusting
+  // a rate far from the peak.
   var SHOWERS = [
-    ['Quadrantids', 12, 28, 1, 12, 1, 3, 80, 230, 49, '2003 EH1'], ['Lyrids', 4, 14, 4, 30, 4, 22, 18, 271, 34, 'C/1861 G1 Thatcher'],
-    ['Eta Aquariids', 4, 19, 5, 28, 5, 6, 50, 338, -1, '1P/Halley'], ['S. Delta Aquariids', 7, 12, 8, 23, 7, 31, 25, 340, -16, '96P/Machholz'],
-    ['Perseids', 7, 17, 8, 24, 8, 12, 100, 48, 58, '109P/Swift-Tuttle'], ['Draconids', 10, 6, 10, 10, 10, 8, 10, 262, 54, '21P/Giacobini-Zinner'],
-    ['Orionids', 10, 2, 11, 7, 10, 21, 20, 95, 16, '1P/Halley'], ['Southern Taurids', 9, 10, 11, 20, 10, 10, 5, 32, 9, '2P/Encke'],
-    ['Northern Taurids', 10, 20, 12, 10, 11, 12, 5, 58, 22, '2P/Encke'], ['Leonids', 11, 6, 11, 30, 11, 17, 15, 152, 22, '55P/Tempel-Tuttle'],
-    ['Geminids', 12, 4, 12, 20, 12, 14, 150, 112, 33, '3200 Phaethon'], ['Ursids', 12, 17, 12, 26, 12, 22, 10, 217, 76, '8P/Tuttle']
+    ['Quadrantids', 12, 28, 1, 12, 1, 3, 80, 230, 49, '2003 EH1', 0.5], ['Lyrids', 4, 14, 4, 30, 4, 22, 18, 271, 34, 'C/1861 G1 Thatcher', 1],
+    ['Eta Aquariids', 4, 19, 5, 28, 5, 6, 50, 338, -1, '1P/Halley', 5], ['S. Delta Aquariids', 7, 12, 8, 23, 7, 31, 25, 340, -16, '96P/Machholz', 6],
+    ['Perseids', 7, 17, 8, 24, 8, 12, 100, 48, 58, '109P/Swift-Tuttle', 2.5], ['Draconids', 10, 6, 10, 10, 10, 8, 10, 262, 54, '21P/Giacobini-Zinner', 0.5],
+    ['Orionids', 10, 2, 11, 7, 10, 21, 20, 95, 16, '1P/Halley', 4], ['Southern Taurids', 9, 10, 11, 20, 10, 10, 5, 32, 9, '2P/Encke', 15],
+    ['Northern Taurids', 10, 20, 12, 10, 11, 12, 5, 58, 22, '2P/Encke', 15], ['Leonids', 11, 6, 11, 30, 11, 17, 15, 152, 22, '55P/Tempel-Tuttle', 2],
+    ['Geminids', 12, 4, 12, 20, 12, 14, 150, 112, 33, '3200 Phaethon', 1.2], ['Ursids', 12, 17, 12, 26, 12, 22, 10, 217, 76, '8P/Tuttle', 0.7]
   ];
+  var SHOWER_MIN_RATE = 1;   // per hour: below this a shower is "winding down" and never gets "radiant up now"
+  function rateText(r) { return r < 0.5 ? 'under 1' : r < 10 ? String(Math.round(r)) : String(Math.round(r / 5) * 5); }
   function activeShowers(ms) {
     var loc = L.state.loc || L.DEMO_LOC, d = new Date(ms), y = d.getUTCFullYear(), out = [];
     SHOWERS.forEach(function (s) {
@@ -6062,7 +6173,7 @@ var Compass = (function () {
         var a = Date.UTC(yy, s[1] - 1, s[2]), b = Date.UTC(s[3] < s[1] ? yy + 1 : yy, s[3] - 1, s[4] + 1);
         if (ms < a || ms >= b) return;
         var pk = Date.UTC(s[5] < s[1] ? yy + 1 : yy, s[5] - 1, s[6], 12), dd = (ms - pk) / 864e5;
-        var act = Math.exp(-Math.abs(dd) / (s[7] > 60 ? 1.2 : 2.5));
+        var act = Math.exp(-Math.abs(dd) / s[11]);
         var alt = Astro.altAz(s[8], s[9], Astro.norm(Astro.moonState(ms, loc.lat, loc.lon).lst - Astro.precLon((Astro.jdeFromMs(ms) - 2451545) / 36525)), loc.lat).alt;
         out.push({ name: s[0], zhr: s[7], ra: s[8], dec: s[9], parent: s[10], peak: pk, peakIn: Math.round(-dd) === 0 ? 0 : Math.ceil(-dd), act: act, rate: s[7] * act, radAlt: alt, radUp: alt > 0 });
       });
@@ -6083,7 +6194,12 @@ var Compass = (function () {
         var a = Astro.altAz(s.ra, s.dec, lst, loc.lat).alt; if (!best || a > best.a) best = { a: a, t: t };
       }
       var when = best && best.a > 10 ? 'best ' + L.tOf(best.t) + ', radiant ' + Math.round(best.a) + '° up' : best ? 'radiant low tonight' : 'sky too bright tonight';
-      return '<li data-live="shower" data-ra="' + s.ra + '" data-dec="' + s.dec + '"><b>' + s.name + '</b> peak ' + pk + ' · up to ' + s.zhr + '/hr<small>' + when + ' · debris of ' + L.esc(s.parent) + '</small></li>';
+      // Tonight's rate first, then the peak. "about" because it is a model, and an ideal dark sky (ZHR):
+      // a real sky with the radiant lower and some light shows fewer.
+      var now = s.peakIn === 0 ? 'peak tonight, about ' + rateText(s.rate) + '/hr'
+        : s.rate < SHOWER_MIN_RATE ? (s.peakIn < 0 ? 'past peak, winding down' : 'just starting') + ', under 1/hr'
+        : 'tonight about ' + rateText(s.rate) + '/hr';
+      return '<li data-live="shower" data-name="' + L.esc(s.name) + '" data-ra="' + s.ra + '" data-dec="' + s.dec + '"><b>' + s.name + '</b> ' + now + '<small>peak ' + pk + ', up to ' + s.zhr + '/hr · ' + when + ' · debris of ' + L.esc(s.parent) + '</small></li>';
     }).join('') + '</ul>';
   }
 
@@ -6546,10 +6662,45 @@ var Compass = (function () {
     var el = e.target, tag = el && el.tagName;
     if (e.metaKey || e.ctrlKey || e.altKey || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (el && el.isContentEditable)) return;
     if (!/^[a-z]$/i.test(e.key)) return;
-    typed = (typed + e.key.toLowerCase()).slice(-4);
-    if (typed === 'nasa') { typed = ''; tellJoke(); }
+    typed = (typed + e.key.toLowerCase()).slice(-6);
+    if (typed.slice(-4) === 'nasa') { typed = ''; tellJoke(); }
+    else if (typed === 'lunara') { typed = ''; spacewalk('L \u00b7 U \u00b7 N \u00b7 A \u00b7 R \u00b7 A'); }
   });
   document.querySelector('.emblem').addEventListener('click', tellJoke);
+
+  // Hidden spacewalk (2026-12-01): the lamp's little screen plays one of the astronaut's walks (POST /spacewalk).
+  // Ways in: type L-U-N-A-R-A on a computer; tap the surfing astronaut on the Tides card 3 times (it shows
+  // when "Top surf spots" is picked); on the lamp, keep holding the button past the address screen (6 s).
+  function spacewalk(label) {
+    hideJoke();
+    var say = function (a, b) {
+      jokeEl.innerHTML = '<span class="label">' + L.esc(label) + '</span><p>' + L.esc(a) + '</p>' + (b ? '<p>' + L.esc(b) + '</p>' : '');
+      jokeEl.classList.add('show');
+      clearTimeout(jokeTimer); jokeTimer = setTimeout(hideJoke, 5000);
+    };
+    if (L.state.demo) { say('Spacewalk!', 'On a real lamp, an astronaut now floats across its little screen.'); return; }
+    L.api('/spacewalk', null, true).then(function () {
+      Snd.force('quindar');
+      say('Spacewalk!', 'Look at the lamp\u2019s little screen.');
+    }, function (e) {
+      say('Spacewalk on hold', e && e.refused ? e.message + '. Try again in a moment.' : 'No answer from the lamp. Check it is on and on this Wi-Fi.');
+    });
+  }
+  (function () {   // three quick taps on the surfer (the chart sits over it on phones, so hit-test the picture's box)
+    var card = document.querySelector('.ro-tide'), mark = card && card.querySelector('.surf-mark'), n = 0, last = 0, glow = null;
+    if (!mark) return;
+    // each tap lights the surfer a step brighter (style.css, data-tap 1..3); it fades back when the taps stop
+    var light = function (k, ms) { clearTimeout(glow); if (k) mark.setAttribute('data-tap', k); else mark.removeAttribute('data-tap'); if (k) glow = setTimeout(function () { mark.removeAttribute('data-tap'); }, ms); };
+    card.addEventListener('click', function (e) {
+      if (!card.classList.contains('surf')) return;
+      var r = mark.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { n = 0; light(0); return; }
+      var t = Date.now();
+      n = t - last < 700 ? n + 1 : 1; last = t;
+      if (n >= 3) { n = 0; light(3, 1200); spacewalk('SURF\u2019S UP'); }
+      else light(n, 700);
+    }, true);
+  })();
   if (window.speechSynthesis) speechSynthesis.getVoices();   // warm the voice list (Chrome loads it lazily)
 
   // ================================================================ per-frame and public hooks
